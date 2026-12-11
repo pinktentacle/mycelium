@@ -22,6 +22,16 @@ engine.name = "Mycelium"
 local musicutil = require "musicutil"
 local Net = include "lib/network"
 local SCENE = include "lib/scene"
+local Splash = include "lib/splash"
+local splash_t0 = nil      -- the opening plays until splash_t0 + Splash.DUR, or a key
+
+local function splashing()
+  return splash_t0 ~= nil and util.time() < splash_t0 + Splash.DUR
+end
+local function skip_splash()
+  if splashing() then splash_t0 = nil; return true end
+  return false
+end
 
 local DATA = _path.data .. "mycelium/"
 local DT = 1 / 24
@@ -521,6 +531,11 @@ local function draw_text()
 end
 
 function redraw()
+  if splashing() then
+    Splash.draw(util.time() - splash_t0)
+    screen.update()
+    return
+  end
   local t = P("season")
   screen.clear()
   screen.aa(0)
@@ -568,6 +583,27 @@ end
 
 local function grid_redraw()
   if g.device == nil then return end
+  if splashing() then
+    -- the opening: threads spreading through the soil from a spore near
+    -- the bottom, then a signal running out along them; fading out with it
+    local t = util.time() - splash_t0
+    local fade = util.clamp(Splash.DUR - t, 0, 1)
+    for x = 1, 16 do
+      for y = 1, 8 do
+        local d = math.sqrt((x - 8.5) ^ 2 + ((y - 7) * 1.5) ^ 2)
+        local h = math.sin(x * 12.9898 + y * 78.233) * 43758.5453
+        local l = 0
+        if h - math.floor(h) < 0.55 or d < 1.5 then
+          if d < (t - 0.3) * 8 then l = 3 end
+          local s = (t - 1.7) * 12 - d
+          if s > 0 and s < 2 then l = math.max(l, 12 - s * 4) end
+        end
+        g:led(x, y, math.floor(l * fade + 0.5))
+      end
+    end
+    g:refresh()
+    return
+  end
   local lv = {}
   local show_net = P("grid_shows") == 2
   for _, nd in ipairs(net.nodes) do
@@ -596,6 +632,8 @@ end
 
 -- tap: touch the net there (or feed it, where there is none); hold: a spore
 g.key = function(x, y, z)
+  -- the press that skips the opening is not kept, so its release does nothing
+  if z == 1 and skip_splash() then return end
   local k = x .. "," .. y
   if z == 1 then grid_down[k] = util.time() return end
   local t0 = grid_down[k]
@@ -637,6 +675,7 @@ end
 -- -------------------------------------------------------------- controls
 
 function enc(n, d)
+  if skip_splash() then return end
   if held[1] then
     if n == 1 then
       params:delta("growth", d)
@@ -663,6 +702,8 @@ function enc(n, d)
 end
 
 function key(n, z)
+  -- the press that skips the opening is not held (K3 held keeps touching)
+  if z == 1 and n > 1 and skip_splash() then return end
   held[n] = (z == 1)
   if z == 0 then return end
   local x, y = cursor.x, cursor.y
@@ -829,7 +870,10 @@ function init()
   load_images()
   first_colony()
   connect_midi()
-  banner_until = util.time() + 3
+  -- the opening starts once the pictures are loaded, so none of it is
+  -- missed; the banner waits for it
+  splash_t0 = util.time()
+  banner_until = util.time() + Splash.DUR + 3
 
   sim = metro.init(function()
     step()

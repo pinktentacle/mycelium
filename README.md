@@ -43,10 +43,11 @@ PARAMETERS), spring comes round every 20 minutes: shoots and fast growth in
 spring, fruiting in autumn, litter falling, a thin net under the snow in
 winter. Showers come and go; rain makes it grow faster.
 
-**Grid** (optional): the soil, sixteen columns by eight layers. Signals light
-the keys as they pass (and the threads, dimly, if *grid shows* says so),
-litter glows, mushrooms light the top row. Tap a key to touch the net
-there, or to drop litter where there is none; hold a key to plant a spore.
+**Grid** (optional; 64, 128 or 256): the soil, the whole of it whatever the
+grid's size. Signals light the keys as they pass (and the threads, dimly, if
+*grid shows* says so), litter glows, mushrooms light the top row. Tap a key to
+touch the net there, or to drop litter where there is none; hold a key to
+plant a spore.
 
 **MIDI**: every note can go out to a synth (*notes out to*, with channel,
 note length and velocity range), and notes coming in are touches: a thread

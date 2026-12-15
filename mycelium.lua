@@ -64,6 +64,11 @@ local flakes = {} -- leaves in autumn, snow in winter, rain when it rains
 local raining_until = 0
 local tapping = nil
 local g = grid.connect()
+-- the grid's keys across and down: 8 x 8, 16 x 8 or 16 x 16
+local function grid_size()
+  local c, r = g.cols or 0, g.rows or 0
+  return c > 0 and math.min(c, 16) or 16, r > 0 and math.min(r, 16) or 8
+end
 local grid_down = {}
 local midi_out, midi_in
 local hanging = {}
@@ -571,26 +576,32 @@ end
 
 local GRID_TOP = 16
 
+-- the key over a place in the soil: its column, its row, and both as one
 local function cell_of(x, y)
-  local cx = util.clamp(math.floor(x / 8) + 1, 1, 16)
-  local cy = util.clamp(math.floor((y - GRID_TOP) / ((64 - GRID_TOP) / 8)) + 1, 1, 8)
-  return cx, cy
+  local cols, rows = grid_size()
+  local cx = util.clamp(math.floor(x / 128 * cols) + 1, 1, cols)
+  local cy = util.clamp(math.floor((y - GRID_TOP) / ((64 - GRID_TOP) / rows)) + 1, 1, rows)
+  return cx, cy, (cy - 1) * cols + cx
 end
 
 local function cell_center(cx, cy)
-  return (cx - 0.5) * 8, GRID_TOP + (cy - 0.5) * (64 - GRID_TOP) / 8
+  local cols, rows = grid_size()
+  return (cx - 0.5) * 128 / cols, GRID_TOP + (cy - 0.5) * (64 - GRID_TOP) / rows
 end
 
 local function grid_redraw()
   if g.device == nil then return end
+  local cols, rows = grid_size()
   if splashing() then
     -- the opening: threads spreading through the soil from a spore near
     -- the bottom, then a signal running out along them; fading out with it
     local t = util.time() - splash_t0
     local fade = util.clamp(Splash.DUR - t, 0, 1)
-    for x = 1, 16 do
-      for y = 1, 8 do
-        local d = math.sqrt((x - 8.5) ^ 2 + ((y - 7) * 1.5) ^ 2)
+    for x = 1, cols do
+      for y = 1, rows do
+        -- drawn on sixteen by eight, whatever the grid's size
+        local gx, gy = (x - 0.5) * 16 / cols + 0.5, (y - 0.5) * 8 / rows + 0.5
+        local d = math.sqrt((gx - 8.5) ^ 2 + ((gy - 7) * 1.5) ^ 2)
         local h = math.sin(x * 12.9898 + y * 78.233) * 43758.5453
         local l = 0
         if h - math.floor(h) < 0.55 or d < 1.5 then
@@ -608,24 +619,22 @@ local function grid_redraw()
   local show_net = P("grid_shows") == 2
   for _, nd in ipairs(net.nodes) do
     if not nd.gone then
-      local cx, cy = cell_of(nd.x, nd.y)
-      local k = (cy - 1) * 16 + cx
+      local _, _, k = cell_of(nd.x, nd.y)
       local l = show_net and 2 or 0
       if nd.glow > 0.08 then l = math.max(l, math.floor(3 + nd.glow * 12)) end
       if l > (lv[k] or 0) then lv[k] = l end
     end
   end
   for _, f in ipairs(net.food) do
-    local cx, cy = cell_of(f.x, f.y)
-    local k = (cy - 1) * 16 + cx
+    local _, _, k = cell_of(f.x, f.y)
     lv[k] = math.max(lv[k] or 0, 4)
   end
   for _, m in ipairs(net.mushrooms) do
     local cx = cell_of(m.x, 20)
     lv[cx] = math.max(lv[cx] or 0, m.stage >= 3 and 12 or 6)
   end
-  for y = 1, 8 do
-    for x = 1, 16 do g:led(x, y, util.clamp(lv[(y - 1) * 16 + x] or 0, 0, 15)) end
+  for y = 1, rows do
+    for x = 1, cols do g:led(x, y, util.clamp(lv[(y - 1) * cols + x] or 0, 0, 15)) end
   end
   g:refresh()
 end

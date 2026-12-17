@@ -1,14 +1,13 @@
 # mycelium
 
+![the opening](screenshots/opening.png)
+
 The forest floor cut through: under the leaves, a fungus grows. Its threads
 feel their way through the soil toward food, fork, fuse into a net, trade
 with the roots of an oak, and in autumn push mushrooms up into the air.
 Signals run along the net, hop by hop, and every fork they pass through
 rings. Feed it, touch it, cut it, sow it: it answers, and it remembers
 where it has been fed.
-
-![summer: a touch running through the net](screenshots/summer.png)
-![autumn, in the rain](screenshots/autumn.png)
 
 ## Install
 
@@ -32,6 +31,12 @@ where it has been fed.
 | K1 + E2 | scale |
 | K1 + E3 | root note |
 
+The screen is the forest floor cut through. The threads are the net, the
+mushrooms stand above the ground, and a signal runs along the threads as a
+bright dot. Here it is summer, and a touch is running through the net.
+
+![summer: a touch running through the net](screenshots/summer.png)
+
 Two fungi live here from the start: bonnets by the fallen log, which they
 slowly eat, and fly agarics by the oak, whose roots they trade with — sugar
 from the tree comes back as a signal now and then. A third kind, the
@@ -41,7 +46,10 @@ shed spores; the wind carries them, and some take root.
 With the year set to go by on its own (*the year goes by in*, in
 PARAMETERS), spring comes round every 20 minutes: shoots and fast growth in
 spring, fruiting in autumn, litter falling, a thin net under the snow in
-winter. Showers come and go; rain makes it grow faster.
+winter. Showers come and go; rain makes it grow faster. Here it is autumn, in
+the rain, and the drops fall on the ground.
+
+![autumn, in the rain](screenshots/autumn.png)
 
 **Grid** (optional; 64, 128 or 256): the soil, the whole of it whatever the
 grid's size. Signals light the keys as they pass (and the threads, dimly, if
